@@ -134,3 +134,11 @@ input,textarea{-webkit-user-select:text;user-select:text}img{-webkit-user-drag:n
 /* search from the place in view */
 #area{position:fixed;pointer-events:none;z-index:3;left:50%;bottom:calc(var(--ph,0px) + 14px);transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:46px;padding:0 18px 0 14px;border-radius:99px;background:var(--main);color:#fff;font-size:16px;white-space:nowrap;box-shadow:0 2px 4px #0003,0 8px 22px #0005;animation:area .22s cubic-bezier(.2,.8,.3,1)}#area[hidden]{display:none}#area svg{width:21px;height:21px}#area b{font-weight:700}#area span{font-weight:500;opacity:.9}#area span:empty{display:none}#area:active{transform:translateX(-50%) scale(.96)}
 @keyframes area{from{opacity:0;transform:translate(-50%,10px)}}@media(prefers-reduced-motion:reduce){#area{animation:none}}@media(min-width:700px){#area{left:calc(50% + min(192px,23vw) + 6px);bottom:26px}}
+/* the card of a place touched on the map */
+#peek{position:fixed;z-index:4;left:12px;right:12px;bottom:12px;background:var(--paper);border-radius:24px;padding:12px;box-shadow:0 2px 6px #0003,0 12px 40px #0005;animation:peek .24s cubic-bezier(.2,.8,.3,1);touch-action:none}#peek[hidden]{display:none}
+#peek .top{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center}#peek .top img{width:64px;height:64px;object-fit:contain;display:block}#peek .top b{display:block;font:400 22px/1.2 var(--disp)}#peek .top span{display:block;font-size:15px;color:var(--sub);margin-top:3px}#peek .top .ic{align-self:start}
+#peek .tag{display:inline-block;color:#fff;border-radius:8px;padding:0 7px;font-size:13px;margin-right:4px}#peek p{margin:8px 4px 0;font-size:15px;line-height:1.45}#peek .got{font-weight:700}
+#peek .row1{display:flex;gap:8px;margin-top:10px}#peek .row1+.row1{margin-top:8px}#peek .row1>*{flex:1 1 0;padding:0 8px;text-align:center;white-space:nowrap}#peek .main{flex:1.7 1 0;background:var(--main);color:#fff}
+.pin.on{background:var(--main);color:#fff;z-index:6}
+@media(max-width:699px){#panel{transition:max-height .28s ease,transform .26s ease}#panel.away{transform:translateY(105%)}}@media(min-width:700px){#peek{left:calc(min(384px,46vw) + 28px);right:auto;width:400px;bottom:16px}}
+@keyframes peek{from{opacity:0;transform:translateY(24px)}}@media(prefers-reduced-motion:reduce){#peek{animation:none}#panel{transition:none}}

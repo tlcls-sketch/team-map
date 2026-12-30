@@ -68,7 +68,7 @@ const gu = p => (p.w || S.base?.w || '').split(' ').pop(), dong = () => { const 
 const social = p => { const g = gem(p); return `<div class="soc">${g.i ? `<a class="lite ig" href="https://www.instagram.com/${encodeURIComponent(g.i)}/" target="_blank" rel="noopener">가게 인스타그램 보기</a>` : `<a class="lite" href="${tagUrl(p.n)}" target="_blank" rel="noopener">인스타에서 찾기</a>`}${g.b ? `<a class="lite bl" href="https://blog.naver.com/${encodeURIComponent(g.b)}" target="_blank" rel="noopener">가게 블로그 보기</a>` : ''}<a class="lite" href="${blogUrl(gu(p) + ' ' + p.n)}" target="_blank" rel="noopener">블로그 후기 읽기</a></div>`; };
 const seg = (key, val, opts) => `<div class="seg">${opts.map(([v, t]) => `<button type="button" data-seg="${key}" data-v="${v}" aria-pressed="${v == val}">${t}</button>`).join('')}</div>`;
 const from = () => `<button class="from" type="button" data-act="ask0" aria-label="출발하는 곳 바꾸기. 지금은 ${esc(S.base.n)}">${I.pin}<span><b>${esc(S.base.n)}</b><small>${esc(S.base.w)}</small></span><em>바꾸기</em></button>`;
-const src = `<details><summary>자료와 한계</summary><p>가게와 명소는 공개 자료라 문을 닫았거나 위치가 다를 수 있어요. 가기 전에 지도 앱에서 확인하세요. 이동 시간은 실제 도로 길이로 계산한 어림값이고 신호와 막힘은 들어 있지 않아요. 저장한 곳은 이 폰에만 남아요.</p><p>‘인스타’와 ‘블로그’ 표시는 가게가 직접 운영하는 계정이 공개 자료에 올라 있다는 뜻이에요. 후기 수나 인기 순위가 아니니 후기 버튼으로 확인하세요. ‘백년가게’는 오래 이어 온 가게로 정부가 지정한 곳이에요. 프랜차이즈는 상표와 같은 이름의 지점 수로 걸러서 일부는 남아 있을 수 있어요.</p><p>건물의 자리와 모양은 실제 윤곽이에요. 높이는 자료가 있는 건물만 실제 값이고 나머지는 주변 건물로 어림했어요. 벽과 지붕의 무늬, 나무의 자리는 실제 사진이 아니에요.</p><p>지도: Overture Maps Foundation, © OpenStreetMap contributors. 위성사진: ESA WorldCover Sentinel-2 2021(Copernicus 자료를 가공). 땅 높이: Terrain Tiles(Mapzen, AWS). 백년가게: 소상공인시장진흥공단(공공데이터포털). 효과음: Kenney(CC0). 건물 무늬와 음식 모형: Blender로 직접 제작.</p><p>버전 12.30-3</p></details>`;
+const src = `<details><summary>자료와 한계</summary><p>가게와 명소는 공개 자료라 문을 닫았거나 위치가 다를 수 있어요. 가기 전에 지도 앱에서 확인하세요. 이동 시간은 실제 도로 길이로 계산한 어림값이고 신호와 막힘은 들어 있지 않아요. 저장한 곳은 이 폰에만 남아요.</p><p>‘인스타’와 ‘블로그’ 표시는 가게가 직접 운영하는 계정이 공개 자료에 올라 있다는 뜻이에요. 후기 수나 인기 순위가 아니니 후기 버튼으로 확인하세요. ‘백년가게’는 오래 이어 온 가게로 정부가 지정한 곳이에요. 프랜차이즈는 상표와 같은 이름의 지점 수로 걸러서 일부는 남아 있을 수 있어요.</p><p>건물의 자리와 모양은 실제 윤곽이에요. 높이는 자료가 있는 건물만 실제 값이고 나머지는 주변 건물로 어림했어요. 벽과 지붕의 무늬, 나무의 자리는 실제 사진이 아니에요.</p><p>지도: Overture Maps Foundation, © OpenStreetMap contributors. 위성사진: ESA WorldCover Sentinel-2 2021(Copernicus 자료를 가공). 땅 높이: Terrain Tiles(Mapzen, AWS). 백년가게: 소상공인시장진흥공단(공공데이터포털). 효과음: Kenney(CC0). 건물 무늬와 음식 모형: Blender로 직접 제작.</p><p>버전 12.30-4</p></details>`;
 const tel = t => { const d = String(t || '').replace(/\D/g, ''); return d.length < 8 ? t : d.startsWith('02') ? d.replace(/^(02)(\d{3,4})(\d{4})$/, '$1-$2-$3') : d.length === 8 ? d.replace(/(\d{4})(\d{4})/, '$1-$2') : d.replace(/^(\d{3,4}?)(\d{3,4})(\d{4})$/, '$1-$2-$3'); }, adr = a => /[A-Za-z]{4}/.test(a || '') ? '' : String(a || '').replace(/[,\s]*(KR|대한민국)$/, '').replace(/^\d{5}\s+/, '').trim();
 const mins = m => Math.max(1, Math.round(m));
 
@@ -246,18 +246,47 @@ const actFind = {
   tell() { const p = fsel(); copy(`${p.n} 같이 갈 사람?\n${S.base.n === '내 위치' ? '' : S.base.n + '에서 '}${fby(p)}\n${gem(p).i ? `인스타 https://www.instagram.com/${gem(p).i}/\n` : ''}${mapUrl(p)}`); }, fav() { mark(fsel(), s => { s.again = !s.again; s.meh = false; }); }, nah() { mark(fsel(), s => { s.meh = !s.meh; s.again = false; }); }
 };
 
+// ---------- the card of a place touched on the map ----------
+let K = null; // { id, way }: the list steps aside for it on a phone and comes back when it is closed
+const place = id => S.mode === 'pick' ? byId(id) : S.mode === 'find' ? (D[kk()]?.places || []).find(p => idOf(p) === id) : sights().find(p => idOf(p) === id);
+function peek(id) {
+  const p = place(id); if (!p) return; if (K?.way) wayOff(); K = { id, way: null }; map.setFocus(id); card(); play('place', .6); map.fly({ lo: p.lo, la: p.la }, .8);
+}
+function card() {
+  const e = $('#peek'), p = K && place(K.id); if (!p) return unpeek(false); const g = gem(p), s = hit(p), trip = S.mode === 'trip', q = K.way;
+  const line = trip ? `${KIND[p.k]}, ${way(p)}` : S.mode === 'find' ? `${KIND[p.k]}, ${fby(p)}` : info(p), note = trip ? [p.d && esc(p.d) + '.', stay(p) >= 40 ? `${span(p)} 머물 수 있어요.` : '', shut(p) ? '닫았을 수 있어요.' : night(p) ? '그때는 어두워요.' : ''].filter(Boolean).join(' ') : g.h ? '정부가 지정한 백년가게예요.' : g.i ? '가게가 직접 인스타그램을 해요.' : g.b ? '가게가 직접 블로그를 해요.' : '';
+  e.innerHTML = `<div class="top">${pic(p.k, 72)}<div><b>${esc(p.n)}</b><span>${tags(p)}${line}</span></div><button class="ic" type="button" data-act="unpeek" aria-label="정보 닫기">${I.x}</button></div>${note || p.a ? `<p>${[note, p.a && esc(adr(p.a))].filter(Boolean).join('<br>')}</p>` : ''}${q ? `<p class="got">${q === 'no' ? '이어진 길을 찾지 못했어요.' : q === 'wait' ? '가장 빠른 길을 재는 중이에요.' : `${esc(org().n)}에서 ${far() ? '택시' : '걸어서'} ${long(q.m)}, ${km(q.len)}`}</p>` : ''}
+  <div class="row1"><button class="lite main" type="button" data-act="${S.mode === 'pick' ? 'peekway' : 'peekmore'}">${S.mode === 'pick' ? '가는 길 보기' : '가는 길·자세히'}</button>${p.p ? `<a class="lite" href="tel:${esc(p.p)}">전화</a>` : ''}<button class="lite" type="button" data-act="peekfav" aria-pressed="${!!s?.again}">${s?.again ? '저장됨' : '저장'}</button></div>
+  <div class="row1"><a class="lite ig" href="${g.i ? `https://www.instagram.com/${encodeURIComponent(g.i)}/` : tagUrl(p.n)}" target="_blank" rel="noopener">인스타</a><a class="lite bl" href="${blogUrl(gu(p) + ' ' + p.n)}" target="_blank" rel="noopener">블로그 후기</a><a class="lite" href="${mapUrl(p)}" target="_blank" rel="noopener">카카오맵</a></div>`;
+  e.hidden = false; pad();
+}
+function wayOff() { map.clearRoute(); W.key = null; if (S.mode === 'pick' && D[pk()]) map.setReach(D[pk()], far() ? 10 : P.walk); }
+function unpeek(say = true) { if (!K) return; const w = K.way; K = null; $('#peek').hidden = true; map.setFocus(null); if (say) play('tick'); pad(); if (w && say) { wayOff(); if (S.mode === 'pick' && D[pk()]) pickMap(); } }
+const actPeek = {
+  unpeek() { unpeek(); }, peekfav() { mark(place(K.id), s => { s.again = !s.again; s.meh = false; }); },
+  peekmore() { const id = K.id; unpeek(false); S.mode === 'find' ? act.pick1(0, id) : act.see(0, id); },
+  async peekway() { const k = K, p = place(k.id); if (k.way) return; play('tick'); k.way = 'wait'; card(); const r = await wayTo(p); if (K !== k) return; k.way = r || 'no'; card(); if (r) showWay(p, r); }
+};
+{ // pulled down it closes; a pull that starts on a button must not press it
+  const e = $('#peek'); let y = null, x = 0, drag = false; e.addEventListener('touchstart', q => { y = q.touches[0].clientY; x = q.touches[0].clientX; drag = false; }, { passive: true });
+  e.addEventListener('touchmove', q => { if (y == null) return; const t = q.touches[0], d = t.clientY - y; if (Math.hypot(d, t.clientX - x) > 10) drag = true; e.style.transform = drag && d > 0 ? `translateY(${d}px)` : ''; if (drag && q.cancelable) q.preventDefault(); }, { passive: false });
+  for (const n of ['touchend', 'touchcancel']) e.addEventListener(n, q => { const d = q.changedTouches[0].clientY - (y ?? 0); y = null; e.style.transform = ''; if (drag) { if (q.cancelable) q.preventDefault(); setTimeout(() => { drag = false; }, 400); if (n === 'touchend' && d > 60) unpeek(); } });
+  e.addEventListener('click', q => { if (drag && q.detail) { q.preventDefault(); q.stopPropagation(); } }, true);
+}
+addEventListener('keydown', e => { if (e.key === 'Escape') unpeek(); });
+
 // ---------- drawing ----------
 function draw(top = true) {
-  if (top) S.full = false;
+  if (top) { S.full = false; unpeek(false); }
   document.body.dataset.mode = S.mode; document.body.classList.toggle('atme', isMe(S.base) && !away()); for (const m of ['pick', 'find', 'trip']) S.mode === m ? $('#tab-' + m).setAttribute('aria-current', 'page') : $('#tab-' + m).removeAttribute('aria-current');
   const f = document.activeElement?.closest?.('#body button'), key = f && ['act', 'seg', 'i', 'v', 'n'].map(k => f.dataset[k] != null ? `[data-${k}="${CSS.escape(f.dataset[k])}"]` : '').join(''), y = panel.scrollTop;
   if (!S.base || S.asking) body.innerHTML = ask(); else if (S.mode === 'pick') body.innerHTML = D[pk()] || P.step === 'mine' ? viewPick[P.step]() : viewPick.wait(); else if (S.mode === 'find') { const p = F.sel && fsel(); body.innerHTML = !D[kk()] ? viewFind.wait() : p ? viewFind.one(p) : viewFind.list(); } else { const p = T.sel && reach().find(q => idOf(q) === T.sel); if (!p) T.sel = null; body.innerHTML = !D[T.by] ? viewTrip.wait() : p ? viewTrip.one(p) : viewTrip.list(); ssText(); }
   panel.scrollTop = top ? 0 : y; if (key && !top) body.querySelector('button' + key)?.focus({ preventScroll: true });
-  cover.hidden = !(S.mode === 'pick' && P.pass && !S.asking); if (!cover.hidden) cover.innerHTML = `${P.who >= P.n ? '<b>모두 골랐어요</b><p>같이 화면을 보고 눌러 주세요.</p>' : `<b>${P.who + 1}번째 사람에게<br>폰을 넘겨주세요</b><p>앞사람이 무엇을 골랐는지는 보이지 않아요.</p>`}<button class="go" type="button" data-act="got">${P.who >= P.n ? '결과 보기' : '받았어요'}</button>${P.who ? '<button class="txt back" type="button" data-act="undo">방금 사람이 처음부터 다시 고르기</button>' : ''}`; document.body.dataset.step = !S.base || S.asking ? 'ask' : S.mode === 'pick' ? P.step : 'trip'; pad(); snap(); const op = open1(); if (op) loadWay(op);
+  cover.hidden = !(S.mode === 'pick' && P.pass && !S.asking); if (!cover.hidden) cover.innerHTML = `${P.who >= P.n ? '<b>모두 골랐어요</b><p>같이 화면을 보고 눌러 주세요.</p>' : `<b>${P.who + 1}번째 사람에게<br>폰을 넘겨주세요</b><p>앞사람이 무엇을 골랐는지는 보이지 않아요.</p>`}<button class="go" type="button" data-act="got">${P.who >= P.n ? '결과 보기' : '받았어요'}</button>${P.who ? '<button class="txt back" type="button" data-act="undo">방금 사람이 처음부터 다시 고르기</button>' : ''}`; document.body.dataset.step = !S.base || S.asking ? 'ask' : S.mode === 'pick' ? P.step : 'trip'; pad(); if (K) card(); snap(); const op = open1(); if (op) loadWay(op);
 }
 const wideScreen = () => innerWidth >= 700;
 const LOW = 136, roof = () => innerHeight - 74, midH = () => Math.min(panel.scrollHeight, innerHeight * ({ vote: .8, set: innerHeight <= 700 ? .68 : .6, trip: innerHeight <= 700 ? .68 : .6 }[document.body.dataset.step] || .56));
-function pad() { const w = wideScreen(), g = $('#grip'); panel.classList.toggle('tight', S.tight && !w); panel.classList.toggle('full', S.full && !S.tight && !w); if (S.tight && !w) panel.scrollTop = 0; g.setAttribute('aria-expanded', !S.tight); g.setAttribute('aria-label', S.tight ? '목록 펼치기' : '지도 넓게 보기'); const h = w ? 0 : S.tight ? LOW : midH(); document.documentElement.style.setProperty('--ph', h + 'px'); map.setPad(w ? { l: panel.offsetWidth + 24, t: 0 } : { b: h, t: 78, r: 58 }); }
+function pad() { const w = wideScreen(), g = $('#grip'); panel.classList.toggle('tight', S.tight && !w); panel.classList.toggle('full', S.full && !S.tight && !w); if (S.tight && !w) panel.scrollTop = 0; g.setAttribute('aria-expanded', !S.tight); g.setAttribute('aria-label', S.tight ? '목록 펼치기' : '지도 넓게 보기'); const up = !!K && !w; panel.classList.toggle('away', up); panel.inert = up; const h = w ? 0 : up ? $('#peek').offsetHeight + 12 : S.tight ? LOW : midH(); document.documentElement.style.setProperty('--ph', h + 'px'); map.setPad(w ? { l: panel.offsetWidth + 24, t: 0 } : { b: h, t: 78, r: 58 }); }
 // the sheet follows the finger: pulled down it leaves only its title, pulled up it fills the screen
 { let d = null, tm; const st = panel.style, clear = () => { clearTimeout(tm); st.height = st.maxHeight = st.transition = st.overflow = ''; };
   const begin = (y, x, t, grip) => { d = { y, x, y0: y, h0: panel.offsetHeight, t: performance.now(), v: 0, on: false, no: !grip && !!t.closest('input,textarea'), grip }; };
@@ -279,7 +308,7 @@ addEventListener('hashchange', route); addEventListener('resize', () => map && p
 function mark(p, fn) { const id = idOf(p); let s = hit(p); if (!s) saved.push(s = { id, n: p.n, k: p.k, lo: p.lo, la: p.la, w: p.w || S.base.w }); fn(s); if (!s.again && !s.meh && !s.seat && !s.known) saved = saved.filter(q => q !== s); keep(); play('yes', .4); draw(false); }
 const sel = () => sights().find(p => idOf(p) === T.sel);
 const act = {
-  ...actFind,
+  ...actPeek, ...actFind,
   zin: () => { map.zoomBy(.55); play('tick', .3); }, zout: () => { map.zoomBy(1.8); play('tick', .3); }, home() { if (S.mode === 'find' && S.base && !S.asking) return D[kk()] && findMap(); if (!S.base || S.asking) return korea(); T.wide = true; S.mode === 'pick' ? P.step === 'res' ? reveal(false) : D[pk()] && pickMap() : D[T.by] && (T.sel ? act.wide() : tripMap()); },
   grip() { if (S.full) S.full = false; else S.tight = !S.tight; pad(); },
   ask0() { S.asking = true; S.draft = null; S.tight = false; play('tick'); draw(); country(); map.fly({ d: Math.max(map.v.d, 40000), pol: .55 }, 1.2); if (wideScreen()) $('#from')?.focus(); }, cancel() { S.asking = false; W.key = null; draw(); enter(); },
@@ -319,7 +348,7 @@ let lookAt = '', view = null; // name of the place in the middle of the map, and
 function look() {
   const v = map.v, c = map.center(), q = `${Math.round(v.x / 60)},${Math.round(v.z / 60)},${v.d < 30000}`;
   if (q !== lookAt) { lookAt = q; view = null; let t = ''; if (v.d < 60000) { let b = null, m = 3000, a = null, am = 7000; for (const s of STARTS) if (s.t === '동네') { const d = gap(s, c); if (d < m) { m = d; b = s; } } if (!b) for (const s of map.names || []) if (s.l === 3) { const d = gap(s, c); if (d < am) { am = d; a = s; } } if (b) { t = `${b.w} ${b.n}`; view = { n: b.n, w: b.w }; } else { const q = nearest(c.lo, c.la); if (q.s && q.d < 12) { t = a ? `${q.s.w} ${a.n}` : q.s.w; view = { n: a?.n || q.s.w.split(' ').pop(), w: q.s.w }; } } } if (v.d >= 30000) t = ''; const e = $('#spot'); e.hidden = !t; if (t) e.textContent = t; }
-  const on = !!view && map.hand && !map.fl && !S.locating && !(S.full && !wideScreen()) && !(S.mode === 'pick' && P.step !== 'set') && (S.mode === 'pick' || S.asking || !S.base || !open1()) && (!S.base || S.asking || gap(S.base, c) > Math.max(250, v.d * .13)), b = $('#area');
+  const on = !!view && !K && map.hand && !map.fl && !S.locating && !(S.full && !wideScreen()) && !(S.mode === 'pick' && P.step !== 'set') && (S.mode === 'pick' || S.asking || !S.base || !open1()) && (!S.base || S.asking || gap(S.base, c) > Math.max(250, v.d * .13)), b = $('#area');
   if (b.hidden === on) { b.hidden = !on; } if (on && b.dataset.n !== view.n) { b.dataset.n = view.n; b.querySelector('span').textContent = view.n; }
 }
 function fromView() { const c = map.center(), d = map.v.d; if (!view) return; F.max = d < 2200 ? 0 : d < 9000 ? 10 : d < 22000 ? 20 : 40; F.own = F.wide = false; F.src = 'all'; T.kind = 'all'; S.tight = false; setBase({ n: `${view.n} 근처`, lo: +c.lo.toFixed(5), la: +c.la.toFixed(5), w: view.w, t: '', key: `*${c.lo.toFixed(4)},${c.la.toFixed(4)}` }); }
@@ -330,8 +359,11 @@ async function start(old) {
   try { map = new World($('#map'), $('#labels')); } catch (e) { console.error(e); $('#loadmsg').textContent = '이 브라우저에서는 3D 지도를 열 수 없어요. 크롬이나 사파리에서 열어 주세요.'; return; }
   map.onLost = () => { $('#load').classList.remove('off'); $('#loadmsg').textContent = '화면 메모리가 모자라 지도가 멈췄어요. 새로고침해 주세요.'; };
   map.onOver = (x, y) => { const b = $('#area'); if (b.hidden) return null; const r = b.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? () => { play('tick'); fromView(); } : null; }; // the button lies on the map: a drag that starts on it moves the map
-  map.onPin = id => { if (S.asking || !S.base) return; if (S.mode === 'find') { if (F.sel === id) return act.close(); return act.pick1(0, id); } if (S.mode === 'trip') { if (T.sel === id) return act.close(); act.see(0, id); } else { const p = byId(id); if (p) { map.fly({ lo: p.lo, la: p.la, d: 300, pol: 1.0 }, 1.3); play('tap', .6); } } };
-  map.onTap = (lo, la, d) => { if (S.locating) return tapMe(lo, la, d); if (S.base && !S.asking) return; const { s, d: km } = nearest(lo, la); if (!s || km > 12) return toast('이곳에는 고를 수 있는 동네가 없어요'); play('tap', .6); if (d > 60000) { map.fly({ lo, la, d: 22000, pol: .6 }, 1.8); return toast('가까이 왔어요. 출발할 자리를 눌러 주세요'); } S.draft = km < .12 ? { ...s } : { n: `${s.n} 근처`, lo: +lo.toFixed(5), la: +la.toFixed(5), w: s.w, t: '', key: `*${lo.toFixed(4)},${la.toFixed(4)}` }; draw(); country(); map.fly({ lo: S.draft.lo, la: S.draft.la, d: Math.min(d, 3000), pol: .75 }, 1.4); };
+  map.onPin = id => { // one touch shows what the place is; a second one opens it fully
+    if (S.asking || !S.base) return; if (open1()) { if (S.tight && !wideScreen()) { S.tight = false; play('tick'); return pad(); } return act.close(); }
+    if (K?.id === id) return S.mode === 'pick' ? map.fly({ lo: place(id).lo, la: place(id).la, d: 300, pol: 1.0 }, 1.3) : act.peekmore(); peek(id);
+  };
+  map.onTap = (lo, la, d) => { if (S.locating) return tapMe(lo, la, d); if (S.base && !S.asking) return unpeek(); const { s, d: km } = nearest(lo, la); if (!s || km > 12) return toast('이곳에는 고를 수 있는 동네가 없어요'); play('tap', .6); if (d > 60000) { map.fly({ lo, la, d: 22000, pol: .6 }, 1.8); return toast('가까이 왔어요. 출발할 자리를 눌러 주세요'); } S.draft = km < .12 ? { ...s } : { n: `${s.n} 근처`, lo: +lo.toFixed(5), la: +la.toFixed(5), w: s.w, t: '', key: `*${lo.toFixed(4)},${la.toFixed(4)}` }; draw(); country(); map.fly({ lo: S.draft.lo, la: S.draft.la, d: Math.min(d, 3000), pol: .75 }, 1.4); };
   window.MAP = map; map.light(5); try { const s = fetch('k/starts.json').then(r => { if (!r.ok) throw Error('starts'); return r.json(); }); await map.load('k/', () => bar(.22)); STARTS = (await s).map(([n, t, lo, la, w, f]) => ({ n, t, lo, la, w, f, z: norm(n), zs: norm(n).replace(/^([가-힣]{2,3})[시군](?=.{2})/, '$1'), zw: norm(w), key: `${n}@${lo},${la}` })); bar(1); } catch (e) { console.error(e); $('#loadmsg').textContent = '지도를 불러오지 못했어요. 새로고침해 주세요.'; return; }
   S.mode = ''; await Promise.resolve(); route(); seek('auto'); $('#load').classList.add('off');
   fetch('k/names.json').then(r => r.json()).then(L => { map.setNames(L, $('#names')); setInterval(look, 300); }).catch(() => { });
