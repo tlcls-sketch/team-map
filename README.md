@@ -1,4 +1,4 @@
-# 지도
+# 샛길
 
 - 지도 자료: Overture Maps Foundation, © OpenStreetMap contributors (ODbL)
 - 위성사진: ESA WorldCover Sentinel-2 2021 (Copernicus)
