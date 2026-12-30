@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<title>우리 팀 지도</title>
+<meta name="claude:search" content="전국 어디서든 쓰는 팀용 3D 지도 앱 시안. 한 곳 정하기는 폰 하나를 돌려가며 싫은 곳을 몰래 누르면 걸어갈 수 있는 밥집이나 카페 한 곳을 골라 주고, 숨은 맛집은 프랜차이즈를 빼고 가게가 직접 인스타나 블로그를 하는 곳과 백년가게를 지도에 모아 주고, 반나절 지도는 돌아올 시각 안에 다녀올 수 있는 곳만 남겨 준다. 내 위치에서 걷기와 택시로 가는 길, 걸리는 시간, 꺾는 곳도 알려 준다. 위성사진 위에 실제 도로와 건물 윤곽을 입체로 세운 화면. 맛집 투표, 점심 메뉴 고르기, 원정 여행 지도.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+</head>
+<body data-mode="pick">
+<canvas id="map" tabindex="0" aria-label="3D 지도. 화살표로 움직이고 더하기 빼기로 확대해요"></canvas>
+<div id="labels"></div>
+<header>
+  <nav aria-label="기능">
+    <a href="#pick" id="tab-pick">한 곳 정하기</a>
+    <a href="#find" id="tab-find">숨은 맛집</a>
+    <a href="#trip" id="tab-trip">반나절 지도</a>
+  </nav>
+  <button id="sound" class="rnd" type="button" aria-pressed="true" aria-label="소리"></button>
+</header>
+<div id="zoom">
+  <button class="rnd loc" type="button" data-act="here" aria-label="내 위치"></button>
+  <button class="rnd" type="button" data-act="zin" aria-label="가까이"></button>
+  <button class="rnd" type="button" data-act="zout" aria-label="멀리"></button>
+  <button class="rnd" type="button" data-act="home" aria-label="처음 보던 곳으로"></button>
+</div>
+<main id="panel"><button id="grip" type="button" data-act="grip" aria-expanded="true" aria-label="지도 넓게 보기"></button><div id="body"></div></main>
+<div id="cover" hidden></div>
+<div id="load"><b>우리 팀 지도</b><p id="loadmsg">전국 지도를 펼치는 중이에요</p><i><s id="bar"></s></i></div>
+<div id="loc" hidden><p></p><button class="lite" type="button" data-act="nome">그만두기</button></div>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
