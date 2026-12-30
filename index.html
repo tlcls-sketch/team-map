@@ -13,6 +13,8 @@
 </head>
 <body data-mode="pick">
 <canvas id="map" tabindex="0" aria-label="3D 지도. 화살표로 움직이고 더하기 빼기로 확대해요"></canvas>
+<div id="names" aria-hidden="true"></div>
+<p id="spot" hidden></p>
 <div id="labels"></div>
 <header>
   <nav aria-label="기능">
@@ -31,7 +33,7 @@
 <main id="panel"><button id="grip" type="button" data-act="grip" aria-expanded="true" aria-label="지도 넓게 보기"></button><div id="body"></div></main>
 <div id="cover" hidden></div>
 <div id="load"><b>비 밀</b><p id="loadmsg">전국 지도를 펼치는 중이에요</p><i><s id="bar"></s></i></div>
-<div id="loc" hidden><p></p><button class="lite" type="button" data-act="nome">그만두기</button></div>
+<div id="loc" hidden><p></p><div><button class="lite" type="button" data-act="again">다시 찾기</button><button class="lite" type="button" data-act="nome">닫기</button></div></div>
 <div id="toast" role="status"></div>
 <script type="module" src="app.js"></script>
 </body>
