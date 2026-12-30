@@ -91,7 +91,7 @@ async function enter(after) { // fetch what the present tab needs, then show it
   const k = kk(), me = turn; if (!D[k]) { draw(); try { await need(k); } catch (e) { console.error(e); if (me === turn) { body.innerHTML = `<h1>자료를 불러오지 못했어요</h1><p class="sub">연결을 확인한 뒤 다시 눌러 주세요.</p><button class="go" type="button" data-act="retry">다시 불러오기</button>`; pad(); } return; } } if (me !== turn || k !== kk() || S.asking) return;
   // out of town there may be nothing to walk to: widen by itself, once per start
   if (S.mode === 'pick' && !P.own && !P.four.length && !far() && pool().length < 4) { P.walk = P.walk === 10 && eats().filter(p => isCafe(p) === (P.what === 'cafe')).length >= 4 ? 15 : 99; P.wide = true; if (far()) return enter(after); }
-  if (S.mode === 'find' && !F.own && F.max === 20 && F.src === 'all' && finds().length < 6) { F.max = 40; F.wide = true; }
+  if (S.mode === 'find' && !F.own && F.src === 'all') for (const n of [10, 20, 40]) if (n > F.max && finds().length < 6) { const was = F.max; F.max = n; F.wide = true; if (!was) return enter(after); }
   if (S.mode === 'pick' && !P.four.length) deal(); draw(); await after; if (me !== turn || S.asking) return; S.mode === 'pick' ? (P.step === 'res' ? reveal(false) : pickMap()) : S.mode === 'find' ? findMap() : tripMap();
 }
 const kk = () => S.mode === 'pick' ? pk() : S.mode === 'find' ? F.max ? 't' : 'e' : T.by;
@@ -234,14 +234,14 @@ const viewFind = {
     const L = finds(), a = dong(), n = 12 + F.more, c = p => `<button class="card" type="button" data-act="pick1" data-n="${esc(idOf(p))}">${pic(p.k)}<div style="grid-column:2/-1"><b>${esc(p.n)}</b><span>${hit(p)?.again ? '<i class="tag">저장</i>' : ''}${tags(p)}${KIND[p.k]}, ${fby(p)}</span></div></button>`;
     return `<h1>숨은 맛집 찾기</h1>${from()}<div class="stack">${seg('what', F.what, [['all', '전부'], ['food', '밥'], ['cafe', '카페·빵']])}${seg('max', F.max, [[0, '걸어서 15분'], [10, '택시 10분'], [20, '20분'], [40, '40분']])}</div><div class="chips">${FS.map(([v, t]) => `<button type="button" data-seg="src" data-v="${v}" aria-pressed="${F.src === v}">${t}</button>`).join('')}</div>
     <div class="links two"><a class="lite ig" href="${tagUrl(a.replace(/역$/, '') + '맛집')}" target="_blank" rel="noopener">인스타 #${esc(a.replace(/역$/, ''))}맛집</a><a class="lite bl" href="${blogUrl(a + ' 숨은 맛집')}" target="_blank" rel="noopener">블로그 숨은 맛집 글</a></div>
-    ${F.wide ? '<p class="sub" style="margin:10px 2px 0">가까이에 적어서 택시 40분까지 넓혔어요.</p>' : ''}<h2>${L.length ? `프랜차이즈를 뺀 ${L.length}곳` : '이 조건에 맞는 곳이 없어요'}</h2>${L.slice(0, n).map(c).join('') || '<p class="sub">시간을 늘리거나 ‘전부’를 눌러 보세요. 위의 인스타와 블로그 버튼으로도 찾을 수 있어요.</p>'}${L.length > n ? `<button class="lite wide" type="button" data-act="more1">더 보기 ${L.length - n}곳</button>` : ''}${src}`;
+    ${F.wide ? `<p class="sub" style="margin:10px 2px 0">가까이에 적어서 택시 ${F.max}분까지 넓혔어요.</p>` : ''}<h2>${L.length ? `프랜차이즈를 뺀 ${L.length}곳` : '이 조건에 맞는 곳이 없어요'}</h2>${L.slice(0, n).map(c).join('') || `<p class="sub">${F.max === 40 && F.src === 'all' && F.what === 'all' ? '지도를 가까운 마을로 옮긴 뒤 ‘여기서 찾기’를 눌러 보세요.' : '시간을 늘리거나 ‘전부’를 눌러 보세요.'} 위의 인스타와 블로그 버튼으로도 찾을 수 있어요.</p>`}${L.length > n ? `<button class="lite wide" type="button" data-act="more1">더 보기 ${L.length - n}곳</button>` : ''}${src}`;
   },
   one(p) { const s = hit(p), g = gem(p), why = [g.h && '정부가 지정한 백년가게예요.', g.i && '가게가 직접 인스타그램을 해요.', g.b && '가게가 직접 블로그를 해요.'].filter(Boolean).join(' '); return `<div class="hero">${pic(p.k, 112)}<div><h1>${esc(p.n)}</h1><p class="sub">${tags(p)}${KIND[p.k]}, ${fby(p)}</p></div></div><p class="sub">${why}</p>${p.p ? `<p style="margin-top:6px">전화 <a href="tel:${esc(p.p)}" class="tel">${esc(tel(p.p))}</a></p>` : ''}${social(p)}${wayHtml(p)}${links(p)}<button class="go" type="button" data-act="tell">같이 갈 사람 찾는 글 복사</button><div class="row two" style="margin-top:12px"><button class="lite" type="button" data-act="fav" aria-pressed="${!!s?.again}">${s?.again ? '내 지도에 저장됨' : '내 지도에 저장'}</button><button class="lite" type="button" data-act="nah" aria-pressed="${!!s?.meh}">${s?.meh ? '뒤로 보냄' : '별로예요'}</button></div><div class="row mid"><button class="txt" type="button" data-act="list1">다른 곳 보기</button></div>`; }
 };
 const actFind = {
   async here() {
     if (S.locating) { seekFor = ''; S.locating = false; return bar2(); } if (ME && !ME.hand) return useMe(); play('tick'); toast('내 위치를 찾는 중이에요'); seek('tap');
-  }, again() { S.locating = false; bar2(); toast('내 위치를 찾는 중이에요'); seek('tap'); }, nome() { seekFor = ''; S.locating = false; S.tight = false; pad(); bar2(); }, steps() { W.all = true; $('#way').innerHTML = wayIn(open1()); pad(); },
+  }, area() { fromView(); }, again() { S.locating = false; bar2(); toast('내 위치를 찾는 중이에요'); seek('tap'); }, nome() { seekFor = ''; S.locating = false; S.tight = false; pad(); bar2(); }, steps() { W.all = true; $('#way').innerHTML = wayIn(open1()); pad(); },
   pick1(_, id) { S.tight = false; F.y = panel.scrollTop; F.sel = id; play('place', .6); draw(); findMap(); }, list1() { F.sel = null; W.key = null; play('tick'); draw(); panel.scrollTop = F.y || 0; findMap(); }, more1() { F.more += 20; draw(false); },
   tell() { const p = fsel(); copy(`${p.n} 같이 갈 사람?\n${S.base.n === '내 위치' ? '' : S.base.n + '에서 '}${fby(p)}\n${gem(p).i ? `인스타 https://www.instagram.com/${gem(p).i}/\n` : ''}${mapUrl(p)}`); }, fav() { mark(fsel(), s => { s.again = !s.again; s.meh = false; }); }, nah() { mark(fsel(), s => { s.meh = !s.meh; s.again = false; }); }
 };
@@ -314,6 +314,16 @@ body.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id ===
 body.addEventListener('focusin', e => { if (e.target.type === 'search' && !wideScreen()) { document.body.classList.add('typing'); setTimeout(() => { panel.scrollTop += e.target.getBoundingClientRect().top - panel.getBoundingClientRect().top - 20; }, 320); } });
 body.addEventListener('focusout', () => setTimeout(() => { if (document.activeElement?.type !== 'search') document.body.classList.remove('typing'); }, 220));
 
+// ---------- the place now in view ----------
+let lookAt = '', view = null; // name of the place in the middle of the map, and a button that searches from there
+function look() {
+  const v = map.v, c = map.center(), q = `${Math.round(v.x / 60)},${Math.round(v.z / 60)},${v.d < 30000}`;
+  if (q !== lookAt) { lookAt = q; view = null; let t = ''; if (v.d < 60000) { let b = null, m = 3000, a = null, am = 7000; for (const s of STARTS) if (s.t === '동네') { const d = gap(s, c); if (d < m) { m = d; b = s; } } if (!b) for (const s of map.names || []) if (s.l === 3) { const d = gap(s, c); if (d < am) { am = d; a = s; } } if (b) { t = `${b.w} ${b.n}`; view = { n: b.n, w: b.w }; } else { const q = nearest(c.lo, c.la); if (q.s && q.d < 12) { t = a ? `${q.s.w} ${a.n}` : q.s.w; view = { n: a?.n || q.s.w.split(' ').pop(), w: q.s.w }; } } } if (v.d >= 30000) t = ''; const e = $('#spot'); e.hidden = !t; if (t) e.textContent = t; }
+  const on = !!view && map.hand && !map.fl && !S.locating && !(S.full && !wideScreen()) && !(S.mode === 'pick' && P.step !== 'set') && (S.mode === 'pick' || S.asking || !S.base || !open1()) && (!S.base || S.asking || gap(S.base, c) > Math.max(250, v.d * .13)), b = $('#area');
+  if (b.hidden === on) { b.hidden = !on; } if (on && b.dataset.n !== view.n) { b.dataset.n = view.n; b.querySelector('span').textContent = view.n; }
+}
+function fromView() { const c = map.center(), d = map.v.d; if (!view) return; F.max = d < 2200 ? 0 : d < 9000 ? 10 : d < 22000 ? 20 : 40; F.own = F.wide = false; F.src = 'all'; T.kind = 'all'; S.tight = false; setBase({ n: `${view.n} 근처`, lo: +c.lo.toFixed(5), la: +c.la.toFixed(5), w: view.w, t: '', key: `*${c.lo.toFixed(4)},${c.la.toFixed(4)}` }); }
+
 // ---------- start ----------
 async function start(old) {
   if (old?.pick) { Object.assign(P, old.pick, { votes: [], pass: false, step: 'set', four: [], out: [] }); Object.assign(T, old.trip); S.base = old.base || null; } const o = load(); if (o) { S.base = o.base; const { ballot: bl, ...op } = o.P || {}; Object.assign(P, op); if (bl?.no) ballot = bl; Object.assign(T, o.T); Object.assign(F, o.F); if (!o.T && location.hash === '') P.step = 'set'; } hush = false;
@@ -323,7 +333,7 @@ async function start(old) {
   map.onTap = (lo, la, d) => { if (S.locating) return tapMe(lo, la, d); if (S.base && !S.asking) return; const { s, d: km } = nearest(lo, la); if (!s || km > 12) return toast('이곳에는 고를 수 있는 동네가 없어요'); play('tap', .6); if (d > 60000) { map.fly({ lo, la, d: 22000, pol: .6 }, 1.8); return toast('가까이 왔어요. 출발할 자리를 눌러 주세요'); } S.draft = km < .12 ? { ...s } : { n: `${s.n} 근처`, lo: +lo.toFixed(5), la: +la.toFixed(5), w: s.w, t: '', key: `*${lo.toFixed(4)},${la.toFixed(4)}` }; draw(); country(); map.fly({ lo: S.draft.lo, la: S.draft.la, d: Math.min(d, 3000), pol: .75 }, 1.4); };
   window.MAP = map; map.light(5); try { const s = fetch('k/starts.json').then(r => { if (!r.ok) throw Error('starts'); return r.json(); }); await map.load('k/', () => bar(.22)); STARTS = (await s).map(([n, t, lo, la, w, f]) => ({ n, t, lo, la, w, f, z: norm(n), zs: norm(n).replace(/^([가-힣]{2,3})[시군](?=.{2})/, '$1'), zw: norm(w), key: `${n}@${lo},${la}` })); bar(1); } catch (e) { console.error(e); $('#loadmsg').textContent = '지도를 불러오지 못했어요. 새로고침해 주세요.'; return; }
   S.mode = ''; await Promise.resolve(); route(); seek('auto'); $('#load').classList.add('off');
-  fetch('k/names.json').then(r => r.json()).then(L => { map.setNames(L, $('#names')); let k = ''; setInterval(() => { const v = map.v, q = `${Math.round(v.x / 60)},${Math.round(v.z / 60)},${v.d < 30000}`; if (q === k) return; k = q; const e = $('#spot'), c = map.center(); let t = ''; if (v.d < 30000) { let b = null, m = 3000; for (const s of STARTS) if (s.t === '동네') { const d = gap(s, c); if (d < m) { m = d; b = s; } } if (b) t = `${b.w} ${b.n}`; else { const q = nearest(c.lo, c.la); if (q.s && q.d < 12) t = q.s.w; } } e.hidden = !t; if (t) e.textContent = t; }, 350); }).catch(() => { });
+  fetch('k/names.json').then(r => r.json()).then(L => { map.setNames(L, $('#names')); setInterval(look, 300); }).catch(() => { });
 }
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ pick: { what: P.what, walk: P.walk, n: P.n }, trip: { by: T.by, start: T.start, end: T.end, kind: T.kind }, base: S.base }));
 hot?.ready ? hot.ready(start) : start(hot?.data);
